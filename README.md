@@ -1,181 +1,171 @@
 # Sikkim Heritage Trails
 
-A full-stack cultural heritage and tourism platform focused on the Buddhist monasteries of Sikkim. The project brings together curated monastery profiles, travel discovery, route planning, community contributions, and an admin workspace in one modern web application.
+A full-stack cultural heritage and travel-planning platform for discovering Buddhist monasteries across Sikkim. Explore monastery profiles and festivals, plan an itinerary, and contribute photos and feedback.
 
-## Overview
+## Features
 
-Monasteries of Sikkim is designed as a digital showcase for sacred architecture, living traditions, and visitor planning. It combines a React frontend with a FastAPI backend, seeded monastery content, analytics, gallery moderation, and Firebase-backed authentication when configured.
-
-## Highlights
-
-- Detailed profiles for 10 seeded monasteries across Sikkim
-- Search, sorting, and district-based monastery discovery
-- Rich monastery detail pages with history, architecture, timings, ratings, and imagery
-- Festival and cultural storytelling pages
-- Trip planner with backend route optimization
-- OpenStreetMap fallback for map visualization
-- Visitor feedback and moderated community gallery uploads
-- Admin dashboard for stats, reviews, gallery moderation, monastery records, and user listings
-- Firebase Authentication and Firestore sync when credentials are configured
-- Local demo-friendly auth fallback for development
+- **Monastery discovery:** Browse profiles with history, architecture, location, visiting information, imagery, and festivals. Search and filter by district.
+- **Festival calendar:** Explore festivals associated with monasteries.
+- **Trip planner:** Select monasteries, plan a multi-day itinerary, and optimize visit order using Google Maps distance data when configured.
+- **Maps:** View trip locations with an OpenStreetMap fallback.
+- **Community gallery and feedback:** Submit photos and reviews; administrators can moderate gallery submissions.
+- **Admin dashboard:** Manage monastery listings, review feedback, moderate gallery submissions, and view analytics.
+- **Authentication:** Firebase Authentication and Firestore user sync are supported when configured. A local demo-auth flow is available for development.
+- **Seed data:** The backend inserts sample data for 10 monasteries if the MongoDB monasteries collection is empty.
 
 ## Tech Stack
 
-### Frontend
-
-- React 19
-- Vite
-- React Router
-- Tailwind CSS 4
-- Framer Motion
-- Firebase Web SDK
-- Axios
-
-### Backend
-
-- FastAPI
-- Motor / MongoDB
-- Firebase Admin SDK
-- SlowAPI
-- Loguru
-- Google Maps Distance Matrix integration
+- **Frontend:** React 19, Vite 8, React Router, Tailwind CSS 4, Framer Motion, Firebase Web SDK, Axios
+- **Backend:** Python, FastAPI, MongoDB, Motor, PyMongo, Firebase Admin SDK, SlowAPI, Loguru
+- **Optional integrations:** Google Maps Distance Matrix API, Firebase Authentication and Firestore
 
 ## Project Structure
 
 ```text
-monasteries-of-sikkim/
-|-- frontend/
-|   |-- public/
-|   |-- src/
-|   |-- package.json
-|   `-- vite.config.js
-|-- backend/
-|   |-- models/
-|   |-- routes/
-|   |-- services/
-|   |-- firebase_admin_config.py
-|   |-- main.py
-|   `-- requirements.txt
-`-- README.md
+sikkim-heritage-trails/
+├── backend/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── tests/
+│   ├── firebase_admin_config.py
+│   ├── main.py
+│   └── requirements.txt
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── data/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── utils/
+│   ├── package.json
+│   └── vite.config.js
+└── README.md
 ```
 
-## Features
+## Prerequisites
 
-### Public Experience
-
-- Homepage with featured monastery storytelling
-- Monastery catalogue with sorting and search
-- Monastery detail pages
-- Festival and static cultural pages
-- User profile flow
-- Community gallery and reviews
-
-### Travel Planning
-
-- Add monasteries into a trip list
-- Reorder stops manually
-- Optimize routes from the backend
-- Generate a simple day-wise itinerary
-- View route context in Google Maps or OpenStreetMap
-
-### Admin Workspace
-
-- Dashboard with usage and sentiment summaries
-- Review moderation
-- Pending gallery approvals
-- Monastery management
-- Firestore-backed user listing
+- Node.js 20.19+ or 22.12+
+- Python 3.10+
+- MongoDB running locally or a MongoDB Atlas connection string
+- Optional: Firebase project for Firebase authentication and Firestore-backed user features
+- Optional: Google Maps API key for driving-distance-based route optimization
 
 ## Getting Started
 
-### Prerequisites
+### 1. Configure Environment Variables
 
-- Node.js 18+
-- Python 3.10+
-- MongoDB local instance or MongoDB Atlas
-- Optional: Firebase project
-- Optional: Google Maps API key
+From the repository root, copy the example files:
 
-### Backend
+```powershell
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env
+```
 
-```bash
-cd backend
+Update the values in each `.env` file. At minimum, configure `MONGODB_URI` in `backend/.env` and ensure MongoDB is running.
+
+### Backend Variables
+
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI` | MongoDB connection string, including the database name |
+| `CORS_ORIGINS` | Comma-separated frontend origins allowed by the API |
+| `ADMIN_EMAIL` | Email address used for backend admin access checks |
+| `FIREBASE_PROJECT_ID` | Firebase project ID |
+| `FIREBASE_PRIVATE_KEY_ID` | Firebase service-account private key ID |
+| `FIREBASE_PRIVATE_KEY` | Firebase service-account private key |
+| `FIREBASE_CLIENT_EMAIL` | Firebase service-account email |
+| `FIREBASE_CLIENT_ID` | Firebase service-account client ID |
+| `FIREBASE_STORAGE_BUCKET` | Firebase Storage bucket |
+| `GOOGLE_MAPS_API_KEY` | Optional key for Google Maps route-distance data |
+
+### Frontend Variables
+
+| Variable | Purpose |
+|---|---|
+| `VITE_API_BASE_URL` | Backend API URL; defaults to `http://localhost:8000` |
+| `VITE_FIREBASE_API_KEY` | Firebase Web API key |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Authentication domain |
+| `VITE_FIREBASE_PROJECT_ID` | Firebase project ID |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Firebase Storage bucket |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase messaging sender ID |
+| `VITE_FIREBASE_APP_ID` | Firebase application ID |
+| `VITE_GOOGLE_MAPS_API_KEY` | Optional frontend Maps configuration |
+| `VITE_ADMIN_EMAIL` | Admin email used by the frontend |
+| `VITE_DEMO_ADMIN_PASSWORD` | Local demo-auth password override; development only |
+
+If using Firebase, configure the Firebase Web settings in the frontend and the service-account settings in the backend. Enable the authentication providers you intend to use. Keep the frontend and backend admin email settings aligned.
+
+> **Security:** Never commit `.env` files, Firebase service-account credentials, or other secrets. Values prefixed with `VITE_` are included in browser code and must not contain private credentials. The local demo-auth flow is for development only; configure and verify production authentication before deploying.
+
+### 2. Start the Backend
+
+In a terminal from the repository root:
+
+```powershell
+Set-Location backend
 python -m venv .venv
-.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-Backend runs at `http://localhost:8000`.
+The API runs at [http://localhost:8000](http://localhost:8000). Interactive API documentation is available at [http://localhost:8000/docs](http://localhost:8000/docs), and the health endpoint is [http://localhost:8000/health](http://localhost:8000/health).
 
-### Frontend
+### 3. Start the Frontend
 
-```bash
-cd frontend
+In another terminal from the repository root:
+
+```powershell
+Set-Location frontend
 npm install
 npm run dev
 ```
 
-Frontend runs at `http://localhost:5173`.
+Vite prints the local frontend URL when the development server starts. It is normally [http://localhost:5173](http://localhost:5173).
 
-## Environment Variables
+## API Overview
 
-Create `backend/.env` and `frontend/.env` as needed.
+| Route | Description |
+|---|---|
+| `GET /health` | API health check |
+| `/monasteries` | List, search, filter, retrieve, create, update, and delete monastery records |
+| `GET /monasteries/festivals` | Retrieve festival events |
+| `/feedback` | Submit and retrieve feedback; admin deletion |
+| `/gallery` | Submit photos, list approved photos, and moderate submissions |
+| `POST /trip/optimize` | Optimize a submitted trip and return a day-wise itinerary |
+| `POST /analytics/event` | Record an analytics event |
+| `GET /stats` | Retrieve dashboard statistics |
+| `/users` | Sync the authenticated user's profile and list users for administrators |
 
-### Backend
+Admin-only endpoints require backend authorization. See the interactive API documentation at `/docs` for request and response schemas.
 
-```env
-MONGODB_URI=mongodb://localhost:27017/monasteries_sikkim
-CORS_ORIGINS=http://localhost:5173
-
-FIREBASE_PROJECT_ID=
-FIREBASE_PRIVATE_KEY_ID=
-FIREBASE_PRIVATE_KEY=
-FIREBASE_CLIENT_EMAIL=
-FIREBASE_CLIENT_ID=
-FIREBASE_STORAGE_BUCKET=
-
-GOOGLE_MAPS_API_KEY=
-ADMIN_EMAIL=admin@sikkim.com
-ANTHROPIC_API_KEY=
-```
+## Development and Tests
 
 ### Frontend
 
-```env
-VITE_API_BASE_URL=http://localhost:8000
-
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-
-VITE_GOOGLE_MAPS_API_KEY=
-```
-
-## Notes
-
-- The backend seeds monastery and feedback data on first startup if collections are empty.
-- Route optimization uses Google Maps when an API key is available; otherwise it falls back gracefully.
-- The frontend is currently desktop-first and shows a desktop recommendation screen on smaller viewports.
-- Admin access lives under `/monastery-admin-2026`.
-
-## Useful Commands
-
-```bash
-# frontend
-cd frontend
-npm run dev
-npm run build
+```powershell
+Set-Location frontend
+npm test
 npm run lint
-
-# backend
-cd backend
-uvicorn main:app --reload
+npm run build
 ```
 
-## License
+### Backend
 
-Add a license before publishing publicly if you want others to reuse the project.
+```powershell
+Set-Location backend
+python -m unittest discover -s tests -v
+```
+
+## Notes and Limitations
+
+- MongoDB is required for backend data. Seed records are inserted only when the monasteries collection is empty.
+- Google Maps route-distance data is optional. When the Maps API is unavailable or not configured, route planning falls back to the submitted monastery order.
+- Festival dates may be estimated from the festival month and name. Check official monastery or local sources for current event dates.
+- Firebase-backed authentication and Firestore features require valid Firebase configuration.
+- The demo authentication flow is intended for local development, not public production use.
+- Travel times and route suggestions are estimates. Verify current road, weather, and local travel conditions before a trip.
