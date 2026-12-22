@@ -1,4 +1,4 @@
-# Monasteries of Sikkim
+# Sikkim Heritage Trails
 
 A full-stack cultural heritage and tourism platform focused on the Buddhist monasteries of Sikkim. The project brings together curated monastery profiles, travel discovery, route planning, community contributions, and an admin workspace in one modern web application.
 
